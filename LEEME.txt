@@ -1,0 +1,37 @@
+ESCÁNER DE CAMPO — GUÍA DE INSTALACIÓN
+
+PASO 1 — Hoja de Google y servidor (una sola vez)
+  Hazlo desde el navegador del celular en «versión para computadora»: la app de Sheets no tiene el menú.
+  1. Abre sheets.new y ponle de nombre «Escáner de campo».
+  2. Menú Extensiones → Apps Script.
+  3. Borra lo que haya, pega TODO el contenido de servidor/Codigo.gs y guarda (ícono de disquete).
+  4. Arriba elige la función «setup» → Ejecutar → Revisar permisos → tu cuenta →
+     «Configuración avanzada» → «Ir a … (no seguro)» → Permitir.
+     (El script es tuyo: solo toca esta hoja y una carpeta de tu Drive.)
+  5. Implementar → Nueva implementación → tipo «Aplicación web»:
+       Ejecutar como: Yo
+       Quién tiene acceso: Cualquier persona
+     → Implementar → copia la URL que termina en /exec.
+  6. En la hoja aparece la pestaña «Clave» con un código de 8 letras/números. Esa es la clave de la app.
+
+PASO 2 — Instalar la app en el teléfono
+  Android: abre el link de la app en Chrome → menú ⋮ → «Instalar app» (o «Agregar a pantalla principal»).
+  iPhone: abre el link en Safari → Compartir → «Agregar a inicio».
+  Abre la app desde el ícono → Ajustes → pega la URL /exec y la clave → «Guardar y probar».
+
+CÓMO FUNCIONA
+  - Escanear: «Tomar foto» abre la cámara; «Elegir de la galería» permite varias fotos.
+    Cada foto es una página. Se recortan los bordes, se quitan las sombras y se arma un PDF liviano.
+  - Guardar PDF: queda en el teléfono y se sube solo a la carpeta «Escáner de campo — PDF» de tu Drive.
+    Cada PDF queda anotado en la pestaña «PDF» de la hoja (nombre, páginas, tamaño, fecha, enlace).
+  - Sin señal: la app abre y escanea normal. Los PDF quedan «Pendiente de subir» y se suben al volver la señal
+    (o con Ajustes → «Subir pendientes ahora»). Si una subida se corta, al reintentar no se duplica.
+  - Pasar a Excel: en «Mis PDF» → «Abrir convertidor en Claude» y ahí «Agregar fotos o PDF».
+
+SI CAMBIAS Codigo.gs MÁS ADELANTE
+  Implementar → Gestionar implementaciones → lápiz → Versión: Nueva versión → Implementar
+  (así la URL /exec no cambia).
+
+NOTAS
+  - No borres los datos del navegador con PDF pendientes de subir: se perderían.
+  - Ajustes → «Quitar del teléfono los ya subidos» libera espacio; siguen en tu Drive.

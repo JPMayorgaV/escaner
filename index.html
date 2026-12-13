@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escáner de campo</title>
+<meta name="theme-color" content="#0b5470">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Escáner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0c1115);--sf:light-dark(#fff,#151c22);--sf2:light-dark(#f7f9fb,#1b242c);--ink:light-dark(#101828,#e9eef2);--mut:light-dark(#667085,#98a2b3);--line:light-dark(#e4e7ec,#27323b);--pri:light-dark(#0b5470,#62b6d9);--on:light-dark(#fff,#06202b);--priS:light-dark(#e6f1f6,#13303d);--okc:light-dark(#067647,#6fd3a1);--okb:light-dark(#dcfae6,#0f3322);--wc:light-dark(#93370d,#fdb022);--wb:light-dark(#fef0c7,#3b2a07);--err:light-dark(#b42318,#ff8d84);--errb:light-dark(#fee4e2,#3d1512);--r:14px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--sh);text-decoration:none}
+button.pri,.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--on)}
+button.ghost{box-shadow:none;background:transparent;border-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+label{font-size:14px;font-weight:500;color:var(--mut);display:block;margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hide{display:none!important}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.vacio{color:var(--mut);padding:28px 16px;border:1.5px dashed var(--line);border-radius:var(--r);text-align:center;font-size:15px}
+.bar{position:sticky;top:0;z-index:10;background:var(--sf);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.bar .in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--pri);color:var(--on);display:grid;place-items:center}
+.bar h1{font-size:17px;font-weight:700}
+.bar p{margin:0;font-size:13px;color:var(--mut)}
+.red{margin-left:auto;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--okb);color:var(--okc)}
+.red.off{background:var(--wb);color:var(--wc)}
+main{max-width:960px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.v>section{margin-top:22px}.v>section:first-child{margin-top:0}
+.v h2{font-size:22px;font-weight:700}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px}
+.sec-h span{font-size:14px;color:var(--mut)}
+#aviso{background:var(--errb);color:var(--err);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+#msg{background:var(--priS);color:var(--pri);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;font-weight:500}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--sf);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;min-height:52px;justify-content:center;position:relative}
+nav.tabs a[aria-current=page]{color:var(--pri);background:var(--priS)}
+nav.tabs svg.i{width:22px;height:22px}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--wc);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+@media(min-width:760px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:420px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(16,24,40,.12)}}
+.hero{display:grid;gap:14px}.hero h2{font-size:20px}
+.add{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;background:var(--priS);border:1.5px dashed color-mix(in srgb,var(--pri) 45%,transparent);cursor:pointer;margin:0;font-size:16px;color:var(--ink)}
+.add input{display:none}
+.add .ic{width:48px;height:48px;border-radius:12px;background:var(--pri);color:var(--on);display:grid;place-items:center;flex:none}
+.add b{display:block;font-weight:700}.add small{display:block;color:var(--mut);font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sf2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{box-shadow:none;border:0;background:transparent;min-height:40px;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 14px;align-items:end}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;color:var(--ink);font-size:15px;font-weight:500}
+.sw input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;padding:0;border:0;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:var(--sh);transition:left .15s}
+.sw input:checked{background:var(--pri)}.sw input:checked::after{left:21px}
+.pags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pg{position:relative;background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+.pg img{display:block;width:100%;background:#fff}
+.pg.ocup img{opacity:.4}
+.pgw{aspect-ratio:3/4;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.pgn{position:absolute;top:8px;left:8px;background:rgba(16,24,40,.78);color:#fff;font-weight:600;font-size:12px;padding:2px 9px;border-radius:99px}
+.pgb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.pgb button{min-height:42px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mut)}
+.pgb svg.i{width:18px;height:18px}
+.dock{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;margin-top:14px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:0 8px 24px rgba(16,24,40,.12);display:grid;gap:8px}
+.dock .row button{flex:1 1 160px}
+#sInfo{margin:0;font-size:14px;color:var(--mut)}
+@media(min-width:760px){.dock{bottom:96px}}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pdf{display:flex;gap:12px;align-items:flex-start}
+.pdf .fi{width:40px;height:40px;border-radius:10px;background:var(--errb);color:var(--err);display:grid;place-items:center;flex:none}
+.pdf h3{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pdf .m{font-size:13px;color:var(--mut)}
+.pdf .row{margin-top:10px;gap:6px}
+.pdf .row button,.pdf .row .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;margin:4px 0 0}
+.c-ok{background:var(--okb);color:var(--okc)}.c-pend{background:var(--wb);color:var(--wc)}
+#crop{position:fixed;inset:0;z-index:30;background:#0b1116;color:#e9eef2;display:flex;flex-direction:column}
+#crop p{margin:0;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;text-align:center;font-size:15px}
+#cWrap{flex:1;display:grid;place-items:center;overflow:hidden;padding:12px}
+#cStage{position:relative;touch-action:none}
+#cCan{display:block}
+#cSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cPoly{fill:rgba(98,182,217,.18);stroke:#62b6d9;stroke-width:2}
+.hd{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #62b6d9;background:rgba(98,182,217,.25);touch-action:none;padding:0;min-height:0;box-shadow:none}
+.acc{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#121a20;border-top:1px solid #26313a}
+.acc button{flex:1;background:#1b242c;color:#e9eef2;border-color:#26313a}
+.acc .pri{background:#62b6d9;color:#06202b;border-color:#62b6d9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+ <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 9h10M7 12h10M7 15h6"/></svg></div>
+ <div><h1>Escáner de campo</h1><p>Hojas a PDF · se guardan en tu Drive</p></div>
+ <span class="red" id="red">En línea</span>
+</div></div>
+
+<main>
+ <div id="aviso" class="hide" role="alert"></div>
+ <div id="msg" class="hide" aria-live="polite"></div>
+
+ <div class="v" id="v-escanear">
+  <section class="card hero">
+   <div><h2>Escanear a PDF</h2><p class="hint">Cada foto es una página. Funciona sin señal: el PDF se sube a Drive cuando vuelva la conexión.</p></div>
+   <label class="add"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg></span><span><b>Tomar foto</b><small>Abre la cámara</small></span><input id="sCam" type="file" accept="image/*" capture="environment"></label>
+   <label class="add" style="background:var(--sf2)"><span class="ic" style="background:var(--sf);color:var(--pri);border:1px solid var(--line)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></span><span><b>Elegir de la galería</b><small>Puedes seleccionar varias fotos</small></span><input id="sGal" type="file" accept="image/*" multiple></label>
+   <div>
+    <label style="margin-top:0">Tipo de imagen</label>
+    <div class="seg" role="group" aria-label="Tipo de imagen"><button data-modo="color" aria-pressed="false">Color</button><button data-modo="gris" aria-pressed="true">Gris</button><button data-modo="bn" aria-pressed="false">Blanco/negro</button></div>
+    <p class="hint" id="modoHint">Ideal para hojas a lápiz: quita sombras y oscurece el trazo tenue.</p>
+   </div>
+   <div class="opts">
+    <div><label for="sDpi">Calidad</label><select id="sDpi"><option value="150">Liviana · 150 ppp</option><option value="200" selected>Normal · 200 ppp (recomendada)</option><option value="300">Alta · 300 ppp</option></select></div>
+    <div><label for="sNom">Nombre del PDF</label><input id="sNom" placeholder="Ej: Cerro Pajas 1998" autocomplete="off"></div>
+   </div>
+   <label class="sw">Recortar y enderezar automáticamente<input type="checkbox" id="sAuto" checked role="switch"></label>
+  </section>
+  <section>
+   <div class="sec-h"><h2>Páginas</h2><span>Girar, recortar, mover o quitar</span></div>
+   <div id="sPags" class="pags"></div>
+   <div class="dock hide" id="sDock"><p id="sInfo"></p><div class="row"><button id="sDescartar">Descartar</button><button id="sGuardar" class="pri">Guardar PDF</button></div></div>
+  </section>
+ </div>
+
+ <div class="v hide" id="v-pdfs">
+  <section>
+   <div class="sec-h"><h2>Mis PDF</h2><span id="lInfo"></span></div>
+   <div id="lista"><div class="vacio">Aún no hay PDF.</div></div>
+  </section>
+  <section class="card">
+   <h3 style="font-size:16px">Pasar a Excel</h3>
+   <p class="hint">Abre el convertidor en Claude y usa «Agregar fotos o PDF». Puedes compartir el PDF desde aquí o elegirlo desde Drive.</p>
+   <div class="row" style="margin-top:12px"><a class="btn pri" id="lConv" href="#" target="_blank" rel="noopener">Abrir convertidor en Claude</a></div>
+  </section>
+ </div>
+
+ <div class="v hide" id="v-ajustes">
+  <section class="card">
+   <h2 style="font-size:20px">Conexión con Google Drive</h2>
+   <p class="hint">Datos de tu hoja «Escáner de campo» (Apps Script). Solo se llenan una vez.</p>
+   <label for="aUrl">Dirección del servidor (termina en /exec)</label>
+   <input id="aUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+   <label for="aClave">Clave de la app</label>
+   <input id="aClave" autocomplete="off" autocapitalize="characters" placeholder="La que aparece en la pestaña «Clave» de la hoja">
+   <div class="row" style="margin-top:14px"><button id="aGuardar" class="pri">Guardar y probar</button><button id="aSync">Subir pendientes ahora</button></div>
+   <p class="hint" id="aMsg"></p>
+  </section>
+  <section class="card">
+   <h3 style="font-size:16px">Espacio en el teléfono</h3>
+   <p class="hint" id="aEsp">Los PDF ya subidos a Drive pueden quitarse del teléfono para liberar espacio.</p>
+   <div class="row" style="margin-top:12px"><button id="aLiberar">Quitar del teléfono los ya subidos</button></div>
+  </section>
+ </div>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+ <a href="#escanear" data-t="escanear" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Escanear</a>
+ <a href="#pdfs" data-t="pdfs"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Mis PDF<span class="badge hide" id="badge"></span></a>
+ <a href="#ajustes" data-t="ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
+</nav>
+
+<div id="crop" class="hide" role="dialog" aria-label="Recortar página">
+ <p>Arrastra los 4 círculos a las esquinas de la hoja</p>
+ <div id="cWrap"><div id="cStage"><canvas id="cCan"></canvas><svg id="cSvg"><polygon id="cPoly"/></svg><button class="hd" aria-label="Esquina superior izquierda"></button><button class="hd" aria-label="Esquina superior derecha"></button><button class="hd" aria-label="Esquina inferior derecha"></button><button class="hd" aria-label="Esquina inferior izquierda"></button></div></div>
+ <div class="acc"><button id="cCancel">Cancelar</button><button id="cReset">Sin recorte</button><button id="cOk" class="pri">Aplicar</button></div>
+</div>
+
+<script src="config.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
